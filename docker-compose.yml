@@ -1,0 +1,25 @@
+services:
+  9altare:
+    build: .
+    image: 9altare:latest
+    container_name: 9altare
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NINEROUTER_PORT: "${NINEROUTER_PORT:-20128}"
+      HEADROOM_PORT: "8787"
+      # Leave empty to allow the loopback-published proxy without a token, or
+      # set a bearer token and use Authorization: Bearer <token>.
+      HEADROOM_PROXY_TOKEN: "${HEADROOM_PROXY_TOKEN:-}"
+    ports:
+      - "${NINEROUTER_PORT:-20128}:${NINEROUTER_PORT:-20128}"
+      # Headroom stays on its default container port; only the host port differs.
+      - "127.0.0.1:${HEADROOM_HOST_PORT:-18787}:8787"
+    volumes:
+      - 9altare-data:/app/data
+      - 9altare-headroom:/home/9rh/.headroom
+
+volumes:
+  9altare-data:
+  9altare-headroom:
